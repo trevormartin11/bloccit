@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-HK USA training-schedule monitor.
+HK USA training-schedule monitor (plus HKPRO Phoenix courses, see hkpro.py).
 
 Fetches https://hk-usa.com/training/, extracts the list of scheduled
 training events, compares them against the last-known set, and emails any
@@ -27,6 +27,9 @@ import zlib
 from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hkpro  # noqa: E402
 
 try:
     from zoneinfo import ZoneInfo  # Python 3.9+
@@ -146,7 +149,8 @@ def save_state(events: list[str]) -> None:
     )
 
 
-def send_email(new_events: list[str], test: bool = False) -> None:
+def send_mail(subject: str, text_body: str, html_body: str) -> None:
+    """Send one multipart email using the SMTP settings from the env."""
     host = os.environ.get("SMTP_HOST") or "smtp.gmail.com"
     port = int(os.environ.get("SMTP_PORT") or "465")
     user = os.environ["MAIL_USERNAME"]
@@ -154,6 +158,28 @@ def send_email(new_events: list[str], test: bool = False) -> None:
     # Use `or` (not get-default) so an empty env var — which the workflow
     # always sets when the optional secret is absent — falls back correctly.
     sender = os.environ.get("MAIL_FROM") or user
+    recipient = os.environ.get("MAIL_TO") or "trevormartin11@gmail.com"
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = sender
+    msg["To"] = recipient
+    msg.set_content(text_body)
+    msg.add_alternative(html_body, subtype="html")
+
+    context = ssl.create_default_context()
+    if port == 465:
+        with smtplib.SMTP_SSL(host, port, context=context, timeout=45) as s:
+            s.login(user, password)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(host, port, timeout=45) as s:
+            s.starttls(context=context)
+            s.login(user, password)
+            s.send_message(msg)
+
+
+def send_email(new_events: list[str], test: bool = False) -> None:
     recipient = os.environ.get("MAIL_TO") or "trevormartin11@gmail.com"
 
     if test:
@@ -200,23 +226,7 @@ def send_email(new_events: list[str], test: bool = False) -> None:
             f"<p style=\"color:#888\">— Automated monitor</p>"
         )
 
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = sender
-    msg["To"] = recipient
-    msg.set_content(text_body)
-    msg.add_alternative(html_body, subtype="html")
-
-    context = ssl.create_default_context()
-    if port == 465:
-        with smtplib.SMTP_SSL(host, port, context=context, timeout=45) as s:
-            s.login(user, password)
-            s.send_message(msg)
-    else:
-        with smtplib.SMTP(host, port, timeout=45) as s:
-            s.starttls(context=context)
-            s.login(user, password)
-            s.send_message(msg)
+    send_mail(subject, text_body, html_body)
 
     if test:
         print(f"Sent test email to {recipient}.")
@@ -254,6 +264,16 @@ def main() -> int:
               f"{sorted(TARGET_ET_HOURS)}.")
         return 0
 
+    rc = check_hk_usa()
+    try:
+        rc_hkpro = hkpro.check(send_mail)
+    except Exception as exc:  # noqa: BLE001
+        print(f"ERROR: HKPRO check crashed: {exc}", file=sys.stderr)
+        rc_hkpro = 0  # don't fail the whole run over the second site
+    return rc or rc_hkpro
+
+
+def check_hk_usa() -> int:
     current = fetch_events_with_retry()
     if not current:
         # Every attempt returned zero events. This is almost always a

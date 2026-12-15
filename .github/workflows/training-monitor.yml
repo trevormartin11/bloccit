@@ -2,6 +2,7 @@ name: HK USA Training Monitor
 
 # Checks the HK USA training schedule four times a day in US Eastern Time
 # (09:00, 12:00, 15:00, 18:00 ET) and emails any newly added training events.
+# Also watches hkpro-training.com for new or re-opened Phoenix courses.
 #
 # GitHub cron runs in UTC and does NOT follow daylight saving, so we schedule
 # the UTC equivalents for BOTH EDT (UTC-4) and EST (UTC-5). The script
@@ -64,10 +65,10 @@ jobs:
 
       - name: Commit updated state
         run: |
-          if [[ -n "$(git status --porcelain training-monitor/last_seen.json)" ]]; then
+          if [[ -n "$(git status --porcelain training-monitor/last_seen.json training-monitor/hkpro_seen.json)" ]]; then
             git config user.name  "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add training-monitor/last_seen.json
+            git add training-monitor/last_seen.json training-monitor/hkpro_seen.json
             git commit -m "chore(training-monitor): update last-seen events [skip ci]"
             git push
           else

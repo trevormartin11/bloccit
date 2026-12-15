@@ -67,3 +67,16 @@ MAIL_USERNAME=you@gmail.com MAIL_PASSWORD=app-password FORCE_RUN=1 \
 Delete or empty `last_seen.json` and run once — the first run seeds state
 without emailing, so you won't get a flood of "new" events for the existing
 schedule.
+
+## HKPRO Training — Phoenix courses
+
+The same run also checks [HKPRO Training](https://www.hkpro-training.com/courses)
+(`hkpro.py`). It reads the Squarespace store (JSON view, with an HTML fallback)
+and emails you when a **Phoenix/Arizona** course is:
+
+- **newly listed**, or
+- **re-opened** — it was marked sold out and is now available.
+
+Other cities are ignored. State is kept in `hkpro_seen.json`; the first run
+seeds it silently. To change the location filter, edit `LOCATION_RE` in
+`hkpro.py`. If HKPRO can't be reached, the HK USA check still runs normally.
