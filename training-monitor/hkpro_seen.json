@@ -1,18 +1,14 @@
 {
-  "updated_at": "2026-12-18T23:28:34Z",
+  "updated_at": "2026-12-19T17:33:43Z",
   "source": "https://www.hkpro-training.com/courses",
   "courses": {
-    "https://www.hkpro-training.com/courses/p/xx73b5w3il6iw628wrz698agkch90t": {
-      "title": "HKPRO MP5/SP5/UMP OPERATOR COURSE DALLAS TEXAS APRIL 3-4, 2027",
-      "sold_out": true
-    },
-    "https://www.hkpro-training.com/courses/p/hkpro-mp5sp5-operator-course-phoenix-arizona-december-5-6-2026": {
-      "title": "HKPRO MP5/SP5 OPERATOR COURSE PHOENIX ARIZONA DECEMBER 5-6, 2026",
-      "sold_out": true
-    },
     "https://www.hkpro-training.com/courses/p/hkpro-mp5sp5-operator-course-phoenix-arizona-march-13-14-2027": {
       "title": "HKPRO MP5/SP5 OPERATOR COURSE PHOENIX ARIZONA MARCH 13-14, 2027",
       "sold_out": false
+    },
+    "https://www.hkpro-training.com/courses/p/xx73b5w3il6iw628wrz698agkch90t": {
+      "title": "HKPRO MP5/SP5/UMP OPERATOR COURSE DALLAS TEXAS APRIL 3-4, 2027",
+      "sold_out": true
     },
     "https://www.hkpro-training.com/courses/p/hkpro-mp5sp5-operator-course-romulus-michigan-april-17-18-2027": {
       "title": "HKPRO MP5/SP5 OPERATOR COURSE ROMULUS MICHIGAN APRIL 17-18, 2027",
